@@ -12,6 +12,12 @@ export default {
         surface: 'var(--color-surface)',
         border: 'var(--color-border)',
         muted: 'var(--color-muted)',
+        // Brand palette (used in LandingPage)
+        brand: {
+          400: '#60a5fa',
+          500: '#2d62ff',
+          600: '#1e4fd8',
+        },
         // Category colors
         cat: {
           organize: '#3b82f6',
