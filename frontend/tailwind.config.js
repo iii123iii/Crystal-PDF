@@ -8,6 +8,12 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Brand palette used on LandingPage
+        brand: {
+          400: '#60a5fa',
+          500: '#2d62ff',
+          600: '#1d4ed8',
+        },
         // Semantic tokens mapped to CSS variables
         surface: 'var(--color-surface)',
         border: 'var(--color-border)',
