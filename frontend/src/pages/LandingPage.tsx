@@ -39,6 +39,28 @@ export default function LandingPage() {
       {/* ── CSS ─────────────────────────────────────────────── */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap');
+        /* Let the header scroll away when it would cover a focused action. */
+        .landing-nav:has(~ section a:focus-visible) {
+          position: relative;
+        }
+
+        .landing-nav > div {
+          flex-wrap: wrap;
+          gap: .5rem;
+          padding-block: .5rem;
+          overflow-wrap: anywhere;
+        }
+
+        .landing-nav > div > div {
+          flex-wrap: wrap;
+          justify-content: center;
+          margin-inline: auto 0;
+        }
+
+        @media (max-height: 32rem), (max-width: 40rem) {
+          .landing-nav { position: relative; }
+        }
+
 
         @keyframes reveal {
           from { opacity: 0; transform: translateY(24px); }
@@ -140,9 +162,9 @@ export default function LandingPage() {
       </div>
 
       {/* ── Nav ────────────────────────────────────────────── */}
-      <nav className="sticky top-0 z-50 backdrop-blur-xl border-b border-white/[.04]"
+      <nav className="landing-nav sticky top-0 z-50 backdrop-blur-xl border-b border-white/[.04]"
         style={{ background: 'rgba(5,14,24,.75)' }}>
-        <div className="max-w-6xl mx-auto flex items-center justify-between px-6 h-16">
+        <div className="max-w-6xl mx-auto flex items-center justify-between px-6 min-h-16">
           <Link to="/" className="flex items-center gap-2.5 group">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-blue-400 flex items-center justify-center
                             shadow-lg shadow-brand-500/20 group-hover:shadow-brand-500/40 transition-shadow">
