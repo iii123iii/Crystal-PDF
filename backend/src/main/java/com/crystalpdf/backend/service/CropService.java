@@ -10,8 +10,9 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -48,7 +49,7 @@ public class CropService {
                 float bottom = req.marginBottom() != null ? req.marginBottom() : 0;
                 float left   = req.marginLeft()   != null ? req.marginLeft()   : 0;
 
-                List<Integer> pages = req.pages();
+                Set<Integer> pages = req.pages() == null ? null : new HashSet<>(req.pages());
                 for (int i = 0; i < totalPages; i++) {
                     int pageNum = i + 1;
                     if (pages != null && !pages.isEmpty() && !pages.contains(pageNum)) continue;
