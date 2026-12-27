@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Landing page reflow checks</title>
+<!-- Run npm run dev and open /tests/landing-reflow.html in a browser.
+     A real layout engine is needed for hit testing and rotated bounds. -->
+<h1>Landing page reflow</h1>
+<pre id="results" role="status">Loading / …</pre>
+<iframe title="Page under test" style="display:block;border:0"></iframe>
+<script type="module">
+  const frame = document.querySelector('iframe')
+  const log = document.querySelector('#results')
+  const sizes = [
+    [320, 568], [360, 740], [390, 844], [568, 320],
+    [639, 800], [640, 800], [768, 1024], [844, 390], [1280, 800],
+  ]
+  const spacing = '* { letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important; }' +
+    'p { margin-bottom: 2em !important; }'
+  const modes = {
+    default: '',
+    spaced: spacing,
+    large: 'html { font-size: 200% !important; }' + spacing,
+  }
+
+  function measure(doc) {
+    const errors = new Set()
+    const root = doc.documentElement
+    const links = doc.querySelectorAll('a')
+    const cards = doc.querySelectorAll('.tool-card')
+    if (links.length !== 7 || cards.length !== 8) throw Error('Unexpected landing page content')
+    if (root.scrollWidth > root.clientWidth) errors.add('page +' + (root.scrollWidth - root.clientWidth))
+    for (const item of [...links, ...cards, ...doc.querySelectorAll('h1, h2, h3, p')]) {
+      if (item.scrollWidth > item.clientWidth + 1) errors.add(item.tagName + ' overflow')
+    }
+    for (const link of links) {
+      const rect = link.getBoundingClientRect()
+      const nav = doc.querySelector('nav').getBoundingClientRect()
+      if (link.closest('nav') && (rect.top < nav.top || rect.bottom > nav.bottom)) errors.add('outside nav')
+      if (rect.width < 44 || rect.height < 44) errors.add('small target')
+      link.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+      const {x, y, width, height} = link.getBoundingClientRect()
+      const hit = doc.elementFromPoint(x + width / 2, y + height / 2)
+      if (!link.contains(hit)) errors.add('covered ' + link.textContent.trim())
+    }
+    return [...errors].join(', ')
+  }
+
+  async function run() {
+    await new Promise(resolve => {
+      frame.onload = resolve
+      frame.src = '/'
+    })
+    const doc = frame.contentDocument
+    for (let i = 0; !doc.querySelector('footer'); i++) {
+      if (i >= 120) throw Error('Landing page did not render')
+      await new Promise(requestAnimationFrame)
+    }
+    const style = doc.createElement('style')
+    doc.head.append(style)
+    await doc.fonts.ready
+    const rows = []
+    for (const [width, height] of sizes) {
+      frame.width = width
+      frame.height = height
+      for (const [mode, overrides] of Object.entries(modes)) {
+        // Freeze the decorative square at its maximum horizontal extent.
+        style.textContent = '* { animation:none !important; transition:none !important }' +
+          '.prism::before { animation:none !important; transform:rotate(45deg) }' + overrides
+        doc.defaultView.scrollTo(0, 0)
+        const problems = measure(doc)
+        rows.push({label: width + '×' + height + ' ' + mode, problems})
+      }
+    }
+    const failures = rows.filter(r => r.problems)
+    log.textContent = [rows.length + ' cases, ' + failures.length + ' failed',
+      ...failures.map(r => r.label + ' — ' + r.problems)].join('\n')
+    if (failures.length) throw Error('Reflow checks failed')
+  }
+  run().catch(error => {
+    log.textContent += '\n' + error.message
+    throw error
+  })
+</script>
+</html>
